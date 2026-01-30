@@ -1,0 +1,1452 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>東大2024 第一問 評論 解説</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html, body {
+  width: 100%; height: 100%; overflow: hidden;
+  font-family: 'Noto Serif JP', serif;
+  background: #f5f3ef;
+}
+
+#container { display: flex; height: 100vh; width: 100vw; }
+
+#honbun-area {
+  flex: 1; height: 100%; overflow-y: hidden; overflow-x: auto;
+  padding: 40px 60px 80px 40px;
+  background: #faf8f5;
+  writing-mode: vertical-rl;
+  text-orientation: mixed;
+  font-size: 17px;
+  line-height: 2.0;
+  color: #1a1a1a;
+  scroll-behavior: smooth;
+}
+
+#kaisetsu-panel {
+  position: fixed;
+  right: 0;
+  top: 0;
+  width: 720px;
+  height: 100%;
+  background: #fff;
+  border-left: 1px solid #e0dcd5;
+  overflow-y: auto;
+  padding: 20px 26px;
+  writing-mode: horizontal-tb;
+  box-shadow: -4px 0 20px rgba(0,0,0,0.04);
+  z-index: 10;
+  transition: opacity 0.4s ease;
+}
+#kaisetsu-panel.hidden {
+  opacity: 0;
+  pointer-events: none;
+  z-index: -1;
+}
+
+#panel-toggle {
+  position: fixed;
+  right: 720px;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 200;
+  background: rgba(60,60,60,0.5);
+  color: #fff;
+  border: none;
+  width: 20px;
+  height: 60px;
+  border-radius: 6px 0 0 6px;
+  cursor: pointer;
+  font-size: 14px;
+  transition: right 0.4s ease, background 0.2s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+#panel-toggle:hover { background: rgba(60,60,60,0.8); }
+#panel-toggle.collapsed { right: 0; }
+#panel-toggle .arrow { transition: transform 0.3s; }
+#panel-toggle.collapsed .arrow { transform: rotate(180deg); }
+
+.paragraph { margin-left: 2.2em; position: relative; transition: opacity 0.4s; }
+.paragraph:first-child { margin-left: 0; }
+.para-num {
+  position: absolute; top: -0.2em; right: 1.8em;
+  font-size: 13px; font-weight: 700; color: #1a237e;
+  background: #e8eaf6; width: 22px; height: 22px;
+  border-radius: 50%; display: flex; align-items: center; justify-content: center;
+}
+
+.bosen {
+  border-right: 3px solid #c62828;
+  background: rgba(198, 40, 40, 0.06);
+  padding: 2px 4px 2px 0;
+  transition: background 0.3s, border-color 0.3s;
+}
+.bosen.active { background: rgba(198, 40, 40, 0.22); border-right-width: 5px; }
+.bosen-label { font-size: 12px; font-weight: 700; color: #c62828; margin-right: 2px; }
+
+.hl-evidence { background: rgba(255, 235, 59, 0.15); border-radius: 3px; transition: all 0.3s; }
+.hl-evidence.active { background: rgba(255, 235, 59, 0.6); box-shadow: 0 0 0 3px rgba(255, 235, 59, 0.4); }
+.hl-blue { background: rgba(21, 101, 192, 0.08); }
+.hl-blue.active { background: rgba(21, 101, 192, 0.35); box-shadow: 0 0 0 3px rgba(21, 101, 192, 0.25); }
+.hl-green { background: rgba(46, 125, 50, 0.08); }
+.hl-green.active { background: rgba(46, 125, 50, 0.35); box-shadow: 0 0 0 3px rgba(46, 125, 50, 0.25); }
+.hl-purple { background: rgba(123, 31, 162, 0.08); }
+.hl-purple.active { background: rgba(123, 31, 162, 0.35); box-shadow: 0 0 0 3px rgba(123, 31, 162, 0.25); }
+
+/* 模範解答の要素別色分けハイライト */
+[data-ev].ans-a { background: rgba(198, 40, 40, 0.30) !important; box-shadow: 0 0 0 3px rgba(198, 40, 40, 0.20) !important; }
+[data-ev].ans-b { background: rgba(46, 125, 50, 0.30) !important; box-shadow: 0 0 0 3px rgba(46, 125, 50, 0.20) !important; }
+[data-ev].ans-c { background: rgba(21, 101, 192, 0.30) !important; box-shadow: 0 0 0 3px rgba(21, 101, 192, 0.20) !important; }
+[data-ev].ans-d { background: rgba(0, 105, 92, 0.30) !important; box-shadow: 0 0 0 3px rgba(0, 105, 92, 0.20) !important; }
+[data-ev].ans-e { background: rgba(123, 31, 162, 0.30) !important; box-shadow: 0 0 0 3px rgba(123, 31, 162, 0.20) !important; }
+
+/* キーフレーズ強調（ハイライト内の核心部分） */
+.hl-key {
+  font-weight: 700;
+  border-bottom: 2px solid transparent;
+  transition: all 0.3s;
+}
+.active .hl-key {
+  background: rgba(255, 152, 0, 0.45);
+  border-bottom: 3px solid #e65100;
+  padding: 0 2px;
+}
+
+.paragraph.dimmed { opacity: 0.4; }
+.paragraph.focused { opacity: 1; }
+
+/* 解説パネル - 講義用に最大限大きく */
+.section-label { font-size: 22px; letter-spacing: 6px; color: #555; margin-bottom: 10px; font-weight: 600; }
+#kaisetsu-panel h2 { font-size: 42px; font-weight: 900; color: #1a1a2e; margin-bottom: 18px; line-height: 1.25; }
+#kaisetsu-panel h3 { font-size: 32px; font-weight: 700; color: #333; margin: 20px 0 12px; }
+
+.tag {
+  display: inline-block; padding: 8px 16px; border-radius: 18px;
+  font-size: 22px; font-weight: 700; margin-right: 10px; margin-bottom: 10px;
+}
+.tag-red { background: #ffcdd2; color: #b71c1c; }
+.tag-green { background: #c8e6c9; color: #1b5e20; }
+.tag-blue { background: #bbdefb; color: #0d47a1; }
+.tag-purple { background: #e1bee7; color: #6a1b9a; }
+.tag-orange { background: #ffe0b2; color: #e65100; }
+
+.kaisetsu-content { font-size: 32px; line-height: 1.7; color: #222; }
+.kaisetsu-content p { margin-bottom: 16px; }
+
+.box { padding: 14px 16px; border-radius: 12px; margin: 14px 0; font-size: 32px; line-height: 1.6; }
+.box-answer { background: #fff5f5; border-left: 6px solid #c62828; }
+.box-point { background: #f5f5f5; border-left: 6px solid #1a237e; }
+.box-ref { background: #f8faff; border-left: 6px solid #1565c0; }
+.box-alt { background: #fbf7ff; border-left: 6px solid #7b1fa2; }
+.box-student { background: #f7faf7; border-left: 6px solid #2e7d32; }
+.box-orange { background: #fff8f0; border-left: 6px solid #e65100; }
+.box-blue { background: #f0f7ff; border-left: 6px solid #1565c0; }
+.box-green { background: #f0faf0; border-left: 6px solid #2e7d32; }
+.box-purple { background: #f8f0ff; border-left: 6px solid #7b1fa2; }
+
+.hl-text { background: #fff59d; padding: 4px 10px; border-radius: 5px; }
+.hl-red { color: #c62828; font-weight: 700; }
+.hl-blue-text { color: #1565c0; font-weight: 700; }
+.hl-green-text { color: #2e7d32; font-weight: 700; }
+.hl-purple-text { color: #7b1fa2; font-weight: 700; }
+.hl-orange-text { color: #e65100; font-weight: 700; }
+
+.quote-box {
+  background: #fff; border-right: 7px solid #1a237e; padding: 14px 18px;
+  font-size: 32px; line-height: 1.6; margin: 14px 0; border-radius: 12px;
+  box-shadow: 0 2px 10px rgba(0,0,0,0.06);
+}
+.quote-box.q-red { border-right-color: #c62828; background: #fffafa; }
+.quote-box.q-yellow { border-right-color: #f9a825; background: #fffde7; }
+
+.flow-row { display: flex; align-items: center; gap: 10px; margin: 14px 0; flex-wrap: wrap; }
+.flow-item { padding: 12px 16px; border-radius: 12px; font-size: 28px; font-weight: 600; }
+.arrow-r { font-size: 34px; color: #1a237e; }
+
+.two-col { display: flex; gap: 10px; margin: 12px 0; }
+.two-col > div { flex: 1; }
+.three-col { display: flex; gap: 8px; margin: 12px 0; }
+.three-col > div { flex: 1; }
+
+/* 本文引用ボックス - 対応を明確に */
+.honbun-quote {
+  background: linear-gradient(135deg, #fffde7 0%, #fff8e1 100%);
+  border: 3px solid #ffc107;
+  border-radius: 12px;
+  padding: 18px 18px 14px;
+  margin: 16px 0;
+  font-size: 30px;
+  line-height: 1.6;
+  position: relative;
+  box-shadow: 0 3px 12px rgba(255, 193, 7, 0.2);
+}
+.honbun-quote::before {
+  content: attr(data-para);
+  position: absolute;
+  top: -14px;
+  left: 14px;
+  background: linear-gradient(135deg, #ffc107, #ffb300);
+  color: #5d4037;
+  font-size: 20px;
+  font-weight: 700;
+  padding: 4px 14px;
+  border-radius: 12px;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.15);
+}
+.honbun-quote[data-para]::before {
+  content: '本文 ' attr(data-para);
+}
+
+/* ナビゲーション */
+#nav-bar {
+  position: fixed; bottom: 0; left: 0; right: 720px; height: 68px;
+  background: rgba(255,255,255,0.95); backdrop-filter: blur(10px);
+  border-top: 1px solid #e0dcd5;
+  display: flex; align-items: center; justify-content: center; gap: 16px;
+  padding: 0 28px; z-index: 100;
+}
+#nav-bar button {
+  background: #f0f0f0; border: none; padding: 16px 32px; border-radius: 32px;
+  font-size: 20px; font-weight: 600; cursor: pointer; transition: all 0.2s;
+  font-family: 'Noto Serif JP', serif;
+}
+#nav-bar button:hover { background: #e0e0e0; }
+#nav-bar button:disabled { opacity: 0.4; cursor: not-allowed; }
+#nav-bar .step-info { font-size: 20px; color: #666; min-width: 140px; text-align: center; }
+
+#progress { position: fixed; top: 0; left: 0; right: 720px; height: 7px; background: #e0e0e0; z-index: 100; }
+#progress-bar { height: 100%; background: linear-gradient(90deg, #1a237e, #3f51b5); transition: width 0.4s ease; }
+
+/* 設問タブ */
+#question-tabs { display: flex; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; }
+.q-tab {
+  padding: 4px 16px; text-align: center;
+  background: #f5f5f5; border: none; border-radius: 8px;
+  font-size: 24px; font-weight: 700; cursor: pointer;
+  transition: all 0.2s; font-family: 'Noto Serif JP', serif;
+}
+.q-tab:hover { background: #e8e8e8; }
+.q-tab.active { background: #1a237e; color: #fff; }
+
+/* ステップインジケータ */
+#step-indicator {
+  display: flex; gap: 8px; margin-bottom: 16px; flex-wrap: wrap;
+}
+.step-dot {
+  width: 16px; height: 16px; border-radius: 50%;
+  background: #ddd; cursor: pointer; transition: all 0.2s;
+}
+.step-dot.active { background: #1a237e; transform: scale(1.4); }
+.step-dot.done { background: #90caf9; }
+
+/* 出典 */
+.source-note {
+  margin-left: 3em; padding-top: 2em; border-top: 1px solid #ccc;
+  margin-top: 2em; font-size: 13px; color: #666;
+}
+/* ========== スマホ対応 ========== */
+@media (max-width: 900px) {
+  #container { flex-direction: column; }
+
+  #honbun-area {
+    width: 100%; height: 100vh;
+    padding: 24px 20px 80px 20px;
+    font-size: 14px; line-height: 1.8;
+  }
+
+  #kaisetsu-panel {
+    position: fixed; top: 0; left: 0; right: 0;
+    width: 100%; height: 100%;
+    padding: 14px 16px 80px;
+    z-index: 50;
+    border-left: none;
+    overflow-y: auto;
+  }
+  #kaisetsu-panel.hidden {
+    opacity: 0; pointer-events: none; z-index: -1;
+  }
+
+  /* パネルトグル */
+  #panel-toggle {
+    right: 0; top: auto; bottom: 76px;
+    width: 48px; height: 48px;
+    border-radius: 50%;
+    font-size: 18px;
+    z-index: 200;
+    background: rgba(26, 35, 126, 0.85);
+    box-shadow: 0 2px 10px rgba(0,0,0,0.3);
+  }
+  #panel-toggle.collapsed { right: 12px; }
+
+  /* ナビゲーション */
+  #nav-bar {
+    right: 0; height: 56px;
+    padding: 0 12px; gap: 8px;
+  }
+  #nav-bar button {
+    padding: 10px 20px; font-size: 16px;
+  }
+  #nav-bar .step-info { font-size: 16px; min-width: 80px; }
+
+  #progress { right: 0; height: 4px; }
+
+  /* 解説パネル内 */
+  .section-label { font-size: 16px; letter-spacing: 3px; }
+  #kaisetsu-panel h2 { font-size: 24px; margin-bottom: 12px; }
+  #kaisetsu-panel h3 { font-size: 20px; margin: 12px 0 8px; }
+
+  .kaisetsu-content { font-size: 18px; line-height: 1.6; }
+  .box { font-size: 18px; line-height: 1.5; padding: 10px 12px; margin: 10px 0; }
+  .quote-box { font-size: 18px; line-height: 1.5; padding: 10px 14px; }
+  .honbun-quote { font-size: 17px; line-height: 1.5; padding: 14px 14px 10px; }
+  .honbun-quote::before { font-size: 14px; top: -10px; padding: 2px 10px; }
+
+  .tag { font-size: 16px; padding: 5px 12px; }
+  .flow-item { font-size: 16px; padding: 8px 10px; }
+  .arrow-r { font-size: 22px; }
+  .flow-row { gap: 6px; margin: 8px 0; }
+
+  .two-col { flex-direction: column; }
+  .three-col { flex-direction: column; }
+
+  .q-tab { font-size: 18px; padding: 4px 12px; }
+  .step-dot { width: 12px; height: 12px; }
+
+  .para-num { font-size: 11px; width: 18px; height: 18px; }
+}
+
+/* スマホ横向き：左右分割 */
+@media (max-width: 900px) and (orientation: landscape) and (min-width: 568px) {
+  #container { flex-direction: row; }
+
+  #honbun-area {
+    width: 50%; height: 100vh;
+    padding: 20px 16px 64px 16px;
+    font-size: 12px; line-height: 1.7;
+  }
+
+  #kaisetsu-panel {
+    position: fixed; top: 0; left: auto; right: 0;
+    width: 50%; height: 100%;
+    padding: 10px 12px 64px;
+    border-left: 1px solid #e0dcd5;
+    z-index: 10; opacity: 1; pointer-events: auto;
+  }
+  #kaisetsu-panel.hidden {
+    opacity: 0; pointer-events: none; z-index: -1;
+  }
+
+  #panel-toggle {
+    right: 50%; top: 50%; bottom: auto;
+    width: 20px; height: 48px;
+    border-radius: 6px 0 0 6px;
+    transform: translateY(-50%);
+  }
+  #panel-toggle.collapsed { right: 0; }
+
+  #nav-bar { right: 50%; height: 50px; }
+  #nav-bar button { padding: 6px 14px; font-size: 14px; }
+  #nav-bar .step-info { font-size: 14px; min-width: 60px; }
+  #progress { right: 50%; }
+
+  .section-label { font-size: 14px; }
+  #kaisetsu-panel h2 { font-size: 20px; margin-bottom: 8px; }
+  .kaisetsu-content { font-size: 16px; line-height: 1.5; }
+  .box { font-size: 16px; padding: 8px 10px; margin: 6px 0; }
+  .quote-box { font-size: 16px; padding: 8px 12px; }
+  .honbun-quote { font-size: 15px; padding: 12px 12px 8px; }
+  .tag { font-size: 14px; padding: 3px 10px; }
+  .q-tab { font-size: 16px; padding: 3px 10px; }
+  .flow-item { font-size: 14px; padding: 6px 8px; }
+}
+
+/* さらに小さい画面 */
+@media (max-width: 480px) {
+  #honbun-area {
+    padding: 16px 12px 72px 12px;
+    font-size: 13px; line-height: 1.7;
+  }
+  #kaisetsu-panel { padding: 10px 12px 72px; }
+  #kaisetsu-panel h2 { font-size: 20px; }
+  .kaisetsu-content { font-size: 16px; }
+  .box { font-size: 16px; padding: 8px 10px; }
+  .quote-box { font-size: 16px; }
+  .honbun-quote { font-size: 15px; }
+  .tag { font-size: 14px; }
+  .q-tab { font-size: 16px; padding: 3px 10px; }
+  #nav-bar { height: 50px; }
+  #nav-bar button { padding: 8px 16px; font-size: 14px; }
+}
+</style>
+</head>
+<body>
+
+<div id="progress"><div id="progress-bar"></div></div>
+
+<div id="container">
+
+  <div id="honbun-area">
+
+    <div class="paragraph" id="p1" data-para="1">
+      <span class="para-num">&#10102;</span>
+      タンザニアの行商人の間では現在、SNSを通じて注文を集めたり、配達したり商品代金を電子マネーでやり取りすることが増えている。しかし少なくとも二〇〇〇年代末までの同国の行商人は、仕入れた商品を携えて客を探しながら練り歩き、遭遇した客と対面で値段交渉する業態が一般的であった。
+    </div>
+
+    <div class="paragraph" id="p2" data-para="2">
+      <span class="para-num">&#10103;</span>
+      当時、私がムワンザ市で調査していた古着の行商人たちにとって商売上の悩み事のひとつは、<span class="hl-evidence" data-ev="intro">貧しい得意客から頻繁に掛け売りを求められること</span>であった。たとえば、二〇〇二年から二〇〇三年に調査を行った行商人Aの八五日間の売り上げ記録では、一日に平均して三・六枚の掛け売りがなされていた。客の中には、「今度の給料日に払う」、「次の日曜に貯蓄講の順番が回ってくるので払う」などの支払計画を提示する者もいたが、多くは「カネが手に入ったら払う」「また行商に来たついでに（支払えるかを）聞いてくれ」などと支払期限の曖昧な口約束をした。実際、行商人の得意客の多くも給料日が決まっている労働者ではなく、浮き沈みの激しい零細自営業者や不安定な日雇い労働者であったので、客がその日の生活費を超える余剰の現金をいつ獲得できるかは、客自身にも予想がつかないものだった。行商人たちは、「最近、羽振りがいい」などの噂を頼りに客の懐が温かくなる頃を見計らって訪ねて行ったが、居留守を使われたり、「子どもがマラリアになったので、まだ払えない」「貯蓄講で受け取った金は、他の借金の支払いに消えた」などと言われたりし、ツケの取り立てには非常に苦労していた。しつこく取り立てに通うと、得意客は憤り、「待ってくれないなら、返品する」と古着を突き返したり、「洗濯したら色落ちしたのでツケを負けろ」など過去にさかのぼって値段交渉に持ち込んできたりもした。
+    </div>
+
+    <div class="paragraph" id="p3" data-para="3">
+      <span class="para-num">&#10104;</span>
+      もちろん行商人たちにとって掛け売りを認めることは、<span class="bosen" id="bosen-a" data-q="1"><span class="bosen-label">ア</span>商売戦略上の合理性とも合致していた</span>。<span class="hl-evidence" data-ev="a1">貧しい消費者はツケを認めてくれる行商人を贔屓にするため、<span class="hl-key">得意客の確保や維持</span>につながる。ツケの支払いのついでに新たな商品を購入してくれる可能性もある。</span><span class="hl-evidence" data-ev="a2">また行商人たち自身も、仕入れ先の仲卸商人から信用取引で商品を仕入れており、販売枚数を稼げば、仕入れ先の仲卸商人から仕入れの順番や<span class="hl-key">価格交渉において優遇</span>されることもあった。</span><span class="hl-evidence" data-ev="a3">さらに銀行口座をもたない行商人たちの中には、ツケを緊急時に使用する<span class="hl-key">「預金」</span>のようにみなし、商売が不調の時に回収するべく、好調なときにはあえてツケを取り立てに行かないと語る者も多くいた。</span>
+    </div>
+
+    <div class="paragraph" id="p4" data-para="4">
+      <span class="para-num">&#10105;</span>
+      ただ、それはツケが返済されてこその戦略である。行商人たちは通常、他の行商人と競争しながら偶然に仕入れた古着の種類や品質に応じてその日の行商ルートを選択していた。「高品質で高価なシャツを多く仕入れた場合には、高級住宅街カブリポイントを巡回する」「若者向けの派手なシャツがたくさん手に入った場合には、サッカースタジアム周辺を回る」といった選択である。また、仕入れた古着を見ながら「そういえば、薬局の店主がデニムシャツを欲しがっていた」と具体的な客を思い出し、その人物の職場や家がある地域を通るルートを選択することも多い。そのため、<span class="hl-evidence" data-ev="limit1">行商ルートから外れるツケの回収に拘泥すると、その日に仕入れた古着の売れ行きに響くことになる。</span>結局、行商人たちは何度か通って相手に支払う気がないことがわかると、しばらく放置し、機会があった時に訪ねて行くようになる。ただ、数カ月、半年と時間が経つにつれ、訪問回数は減っていき、ついには訪問をやめてしまう。
+    </div>
+
+    <div class="paragraph" id="p5" data-para="5">
+      <span class="para-num">&#10106;</span>
+      こうした事態が生じる原因のひとつは、<span class="hl-evidence" data-ev="limit2">行商人が帳簿をつけないこと</span>にあった。「なぜ帳簿をつけないのか」と尋ねると、「払える人は払うし、払えない人からはどうしたって取り立てられないのだから、気がかりなことが増えるだけだ」などと返答された。たしかに毎日のように掛け売りをし、ツケの支払いは早くて数日、通常は数週間、時には何カ月も先になるので、ツケは雪だるま式に増えていく。そのすべてを回収しようとするよりも、焦げ付きを価格等に織り込んで商売をしたほうが合理的だろう。それでも私は、日々余裕がない中で、ツケを何カ月も放置する者に怒りもせず、不満も言わず、ただ許している彼らの態度が不思議であった。みな生活が苦しいのに支払う人と支払わない人がいるのは不平等ではないかと思ったのだ。私は時々、「あそこの家には未払いの代金があるから取り立てに行こう」と誘うが、彼らは<span class="hl-blue" data-ev="wait1">「まだ彼／彼女は困難のさなかにあり、いま取り立てに行っても交渉に負ける」</span>と渋ることも多かった。
+    </div>
+
+    <div class="paragraph" id="p6" data-para="6">
+      <span class="para-num">&#10107;</span>
+      <span class="hl-blue" data-ev="i1">ただし、「このままツケが返ってこなくてもよいのか」と聞くと、「ツケは返してもらう」という答えが返ってくる。その上で彼らは「いまはその時ではない」「カネを稼ぐまでは待つと言ったのに、相手の<span class="hl-key">時間的な余裕</span>（nafasi）を奪うのは難しい」と主張するのだ。</span><span class="hl-evidence" data-ev="i-contrast">実際、数年が経って私が<span class="hl-key">「信用の不履行」</span>が生じたと認識した負債についても、彼らは<span class="bosen" id="bosen-i" data-q="2"><span class="bosen-label">イ</span><span class="hl-key">「まだ返してもらっていないだけだ」</span></span>と言い張り、「いつ返してもらうのか」としつこく聞くと、「そんなこと、俺にわかるわけがないだろう」と怒り出した。</span>
+    </div>
+
+    <div class="paragraph" id="p7" data-para="7">
+      <span class="para-num">&#10108;</span>
+      <span class="hl-blue" data-ev="i2">これらの商人や客の言葉や態度から、私はしだいに、彼らは商品やサービスの支払いを先延ばしにする取引契約である掛け売りを、<span class="hl-key">「市場交換」と「贈与交換」</span>のセットで捉えているのではないかと考えるようになった。</span><span class="hl-blue" data-ev="i3">つまり、ツケは商品やサービスの対価であり、支払うべき<span class="hl-key">金銭的「負債」</span>である。これは返してもらう必要がある。</span><span class="hl-blue" data-ev="i4">だが、ツケを支払うまでの時間的猶予、すなわち客が現在の困難を解決し、ツケを支払う余裕ができるようになるまでの時間や機会は<span class="hl-key">「贈与」</span>したものなので、ひとたび「あげた」時間／機会を取り上げるには特別な理由がいる、あるいはその機会をいつ返すかはプレゼントの返礼のように<span class="hl-key">与えられた側が決める</span>のだと。</span>
+    </div>
+
+    <div class="paragraph" id="p8" data-para="8">
+      <span class="para-num">&#10109;</span>
+      <span class="hl-green" data-ev="u1">しかし支払い期限を決めるのが貸し手ではなく借り手であり、しかも「生活に余裕が生まれた」という借り手の主観に左右される期限であるならば、支払いは五〇年後になることも、結果として死ぬまで負債が支払われないことだってありうる。明らかに<span class="hl-key">貸し手に不利</span>な契約であるが、「支払い猶予を与える契約」を「代金支払いの契約」と「時間・機会の贈与交換」に分割して考えると、彼らの言動はつじつまがあい、<span class="hl-key">異なる次元で帳尻</span>があっているようにも見えた。</span>
+    </div>
+
+    <div class="paragraph" id="p9" data-para="9">
+      <span class="para-num">&#10110;</span>
+      <span class="hl-green" data-ev="u2">まず掛け売りが支払いの遅延を伴う売買契約に過ぎない場合、ツケを支払った時点で客には負債がないことになる。しかし実際には、ツケを支払っても客は、行商人に<span class="hl-key">「借り」</span>をもつかのように語ったりふるまったりする。</span><span class="hl-green" data-ev="u3">行商人たちは客との交渉で「君がピンチのときに、ツケにしてあげたじゃないか」と言うことで、高値で買ったり、在庫を引き取ったりするよう説得する。客も<span class="hl-key">「ツケのお礼に」</span>今日は二枚買うよなどと応じることもある。</span><span class="hl-green" data-ev="u4">より奇妙なことは、ツケが未払いな客が<span class="hl-key">「ツケのお礼に」食事を奢って</span>くれることだ。奢る余裕があるなら、なぜツケを払わないのかと疑問に思うが、行商人たちは喜んで応じる。</span><span class="hl-green" data-ev="u5">さらに客は「ツケのお礼に」自身の商売で行商人に掛け売りしてくれたりもするが、行商人がしたツケと客が行商人にしたツケが<span class="hl-key">相殺されることもない</span>。行商人は自身の商売でしたツケが未払いな客に対し、儲かった日に掛け売りの代金を払うのだ。こうした事態を説明するには、一つひとつの掛け売りの中に商品支払いと別に<span class="hl-key">贈与交換が含まれている</span>と考えるしかない。</span>そして仮に「商品の支払い」は遂行されなくても、「時間や機会の贈与」に何らかの返礼が遂行されるのだとしたら、商売の帳尻が合わなくても、<span class="bosen" id="bosen-u" data-q="3"><span class="bosen-label">ウ</span>生活全般の上では帳尻があっている</span>ような気もするのだ。
+    </div>
+
+    <div class="paragraph" id="p10" data-para="10">
+      <span class="para-num">&#10111;</span>
+      <span class="hl-purple" data-ev="e1">いまから振り返ると、掛け売りが代金支払いの契約と同時に「贈与交換」を含むという了解は、彼ら自身が交渉の過程において<span class="hl-key">共同で生み出している</span>ことでもあった。</span><span class="hl-purple" data-ev="e2">行商人と客との値段交渉は、互いに<span class="hl-key">私的な困難を訴えあう</span>ことを基本とする。行商人は「昨日から何も食べていない」「取り締まりに遭って商品を失った」ので「高く買ってくれ」などと訴え、客は「滞納した家賃の支払いを迫られている」「息子が病気である」ので「安く売ってくれ」などと訴える。こうした値段交渉を<span class="hl-key">「リジキ」</span>（riziki）（食い扶持。サブシステンス）を分け合うという言葉で彼らは表現した。</span><span class="hl-purple" data-ev="e3">行商人は、交渉において客の表情や言葉尻などから<span class="hl-key">状況を察知</span>し、多少の嘘や誇張はあってもおそらく生活が苦しいのだと判断すれば、価格を下げ、それなりに好調な生活をしていると判断すれば、価格を上げる。</span><span class="hl-purple" data-ev="e4">このときに行商人と客とのあいだには、「私は騙された（駆け引きに負けた）かもしれないが、それは相手を助けたのかもしれない」「私は騙した（駆け引きに勝った）かもしれないが、それは相手に助けてもらったのかもしれない」という<span class="hl-key">余韻</span>が残る。</span><span class="hl-purple" data-ev="e5">ツケの交渉も同様であり、行商人も客も互いに真実を話しているという確証はないが、それでもツケが成功裏に認められると、商売上では判断を誤った／うまくやったかもしれないが、「彼／彼女は事情を汲んでできる限りのことをした／してくれた」という<span class="hl-key">余韻</span>が残る。</span><span class="bosen" id="bosen-e" data-q="4"><span class="bosen-label">エ</span>この余韻が商交渉の帳尻をあわせる失敗を時間や機会の贈与交換に回収させるステップになる</span>のだとすると、この交渉で実践されているのは、<span class="hl-purple" data-ev="e6">市場取引の体裁を維持しながら、二者間の<span class="hl-key">基盤的コミュニズム</span>を胚胎させることに他ならない。</span>
+    </div>
+
+    <div class="source-note">
+      （小川さやか「小さな時間を与えあう――商業経済と人間経済の連環を築く――」による）<br>
+      〈注〉○貯蓄講……各人が一定金額を積み立て、その引き出しと活用を可能とする相互扶助団体。
+    </div>
+
+  </div>
+
+  <div id="kaisetsu-panel">
+    <div id="question-tabs">
+      <button class="q-tab active" data-q="0">概要</button>
+      <button class="q-tab" data-q="1">（一）</button>
+      <button class="q-tab" data-q="2">（二）</button>
+      <button class="q-tab" data-q="3">（三）</button>
+      <button class="q-tab" data-q="4">（四）</button>
+      <button class="q-tab" data-q="5">（五）</button>
+    </div>
+    <div id="step-indicator"></div>
+
+    <div id="kaisetsu-content"></div>
+  </div>
+
+</div>
+
+<button id="panel-toggle" title="解説パネルを開閉"><span class="arrow">▶</span></button>
+
+<div id="nav-bar">
+  <button id="btn-prev">&#8592; 前</button>
+  <span class="step-info"><span id="step-num">1</span> / <span id="step-total">1</span></span>
+  <button id="btn-next">次 &#8594;</button>
+</div>
+
+<script>
+(function() {
+  const honbunArea = document.getElementById('honbun-area');
+  const contentArea = document.getElementById('kaisetsu-content');
+  const stepIndicator = document.getElementById('step-indicator');
+  const tabs = document.querySelectorAll('.q-tab');
+  const kaisetsuPanel = document.getElementById('kaisetsu-panel');
+
+  let currentQ = 0;
+  let currentStep = 0;
+
+  // 各設問のステップデータ（より細かく対応）
+  const stepData = {
+    0: [ // 概要
+      {
+        title: '東大講習 ２０２４ 理',
+        paras: [], bosen: null, evidence: [],
+        content: `
+          <p><span class="tag tag-blue">第一問 評論</span> <span class="tag tag-orange">配点：40点</span></p>
+          <p style="margin-top:16px;">タンザニアの行商人の「掛け売り」を題材に、<br><b class="hl-blue-text">市場交換</b>と<b class="hl-purple-text">贈与交換</b>の関係を論じた文章。</p>
+          <div class="box box-point" style="margin-top:16px;">
+            <b>出題の意図</b><br><br>
+            市場経済と人間経済の関係を問う。<br>
+            掛け売りの実態から、商取引のなかに<b>贈与交換</b>が埋め込まれていることを読み取り、<br>
+            論理的に説明できるかを試す。
+          </div>
+        `
+      },
+      {
+        title: '全体構造',
+        paras: [], bosen: null, evidence: [],
+        content: `
+          <div class="box box-point" style="line-height:2.4;">
+            &#10102;&#10103; 現象の描写（掛け売りの実態）<br>
+            &#10104; 合理性の説明 ← <b class="hl-red">傍線ア</b><br>
+            &#10105;&#10106; 限界と疑問<br>
+            &#10107;&#10108; 理論的解釈 ← <b class="hl-red">傍線イ</b><br>
+            &#10109;&#10110; 具体的検証 ← <b class="hl-red">傍線ウ</b><br>
+            &#10111; 結論 ← <b class="hl-red">傍線エ</b>
+          </div>
+        `
+      },
+      {
+        title: '論理の流れ',
+        paras: [], bosen: null, evidence: [],
+        content: `
+          <div class="flow-row">
+            <span class="flow-item" style="background:#e3f2fd;">現象</span>
+            <span class="arrow-r">→</span>
+            <span class="flow-item" style="background:#e8f5e9;">合理性</span>
+            <span class="arrow-r">→</span>
+            <span class="flow-item" style="background:#fce4ec;">限界</span>
+          </div>
+          <div class="flow-row">
+            <span class="flow-item" style="background:#f3e5f5;">理論</span>
+            <span class="arrow-r">→</span>
+            <span class="flow-item" style="background:#e0f2f1;">検証</span>
+            <span class="arrow-r">→</span>
+            <span class="flow-item" style="background:#fff8e1;">結論</span>
+          </div>
+          <div class="box box-purple" style="text-align:center;margin-top:24px;">
+            <b>結論：</b><br>市場取引の体裁を維持しながら<br><b>二者間の基盤的コミュニズム</b>を胚胎させる
+          </div>
+        `
+      }
+    ],
+    1: [ // 設問（一）
+      {
+        title: '設問（一）傍線部ア',
+        paras: [3], bosen: 'bosen-a', evidence: [],
+        content: `
+          <p><span class="tag tag-green">やや易</span> <span class="tag tag-red">6点</span></p>
+          <div class="quote-box q-red">
+            行商人たちにとって掛け売りを認めることは、<br><br>
+            <b class="hl-red" style="">商売戦略上の合理性とも合致していた</b>
+          </div>
+          <p style="margin-top:16px;">
+            <b>設問：</b>「なぜか」を説明せよ
+          </p>
+        `
+      },
+      {
+        title: '解法の指針',
+        paras: [3], bosen: 'bosen-a', evidence: [],
+        content: `
+          <div class="box box-point" style="line-height:1.8;">
+            <b>◎「なぜか」問題の解き方</b><br>
+            <b>ＡはＢだからＣである。のＢを考える。</b><br><br>
+            ① 「掛け売り」の内容（Ａ）を<br>
+            ② 「商売戦略上の合理性」（Ｃ）につながるように展開する。<br><br>
+            <span class="hl-red">→ 理由となる要素が複数あるので難しい。</span><br>
+            <b>理由Ｂの要素ａ～ｅを接続に着目しながら集める。</b>
+          </div>
+        `
+      },
+      {
+        title: '根拠① 得意客の確保',
+        paras: [3], bosen: 'bosen-a', evidence: ['a1'],
+        content: `
+          <div class="honbun-quote" data-para="&#10104;">
+            <span class="hl-text">貧しい消費者はツケを認めてくれる行商人を贔屓にするため、得意客の確保や維持につながる。</span>ツケの支払いのついでに新たな商品を購入してくれる可能性もある。
+          </div>
+          <div class="box box-orange" style="">
+            <b>要素①</b><br><br>
+            ツケ容認 → 贔屓にされる<br>
+            → <b>得意客の確保・維持</b><br>
+            → 追加購入の可能性
+          </div>
+        `
+      },
+      {
+        title: '根拠② 仕入れの優遇',
+        paras: [3], bosen: 'bosen-a', evidence: ['a2'],
+        content: `
+          <div class="honbun-quote" data-para="&#10104;">
+            また行商人たち自身も、仕入れ先の仲卸商人から信用取引で商品を仕入れており、<span class="hl-text">販売枚数を稼げば、仕入れ先の仲卸商人から仕入れの順番や価格交渉において優遇されることもあった。</span>
+          </div>
+          <div class="box box-blue" style="">
+            <b>要素②</b><br><br>
+            販売枚数を稼ぐ<br>
+            → 仲卸商人から<b>仕入れで優遇</b>
+          </div>
+        `
+      },
+      {
+        title: '根拠③ 緊急時の預金',
+        paras: [3], bosen: 'bosen-a', evidence: ['a3'],
+        content: `
+          <div class="honbun-quote" data-para="&#10104;">
+            さらに<span class="hl-text">銀行口座をもたない行商人たちの中には、ツケを緊急時に使用する「預金」のようにみなし、商売が不調の時に回収する</span>べく、好調なときにはあえてツケを取り立てに行かないと語る者も多くいた。
+          </div>
+          <div class="box box-green" style="">
+            <b>要素③</b><br><br>
+            ツケ ＝ <b>「預金」</b><br>
+            → 商売不調時のリスクヘッジ
+          </div>
+        `
+      },
+      {
+        title: '３要素のまとめ',
+        paras: [3], bosen: 'bosen-a', evidence: ['a1', 'a2', 'a3'],
+        content: `
+          <div class="three-col">
+            <div class="box box-orange" style="text-align:center;">
+              <b>①得意客</b><br><br>贔屓にされ<br>確保・維持
+            </div>
+            <div class="box box-blue" style="text-align:center;">
+              <b>②仕入れ</b><br><br>枚数稼ぎで<br>優遇される
+            </div>
+            <div class="box box-green" style="text-align:center;">
+              <b>③預金</b><br><br>緊急時の<br>リスクヘッジ
+            </div>
+          </div>
+          <div style="text-align:center;font-size:28px;color:#1a237e;margin:16px 0;">↓</div>
+          <div class="box box-point" style="text-align:center;">
+            <b>商売戦略上の合理性とも合致</b>
+          </div>
+        `
+      },
+      {
+        title: '模範解答',
+        paras: [3], bosen: 'bosen-a', evidence: [],
+        colorEv: { 'a1': 'ans-a', 'a2': 'ans-b', 'a3': 'ans-c' },
+        content: `
+          <div class="box box-answer" style="">
+            <b>模範解答</b><br><br>
+            掛け売りは、<span style="background:#ffcdd2;padding:2px 6px;">得意客と販売数の増加</span>と、<span style="background:#c8e6c9;padding:2px 6px;">仕入れの優遇にもつなげることで利益を生み</span>、<span style="background:#bbdefb;padding:2px 6px;">商売の緊急時に回収する預金代りにもなる</span>から。<br><br>
+            <span style="color:#666;">（61字）</span>
+          </div>
+          <div style="display:flex;gap:8px;margin-top:10px;font-size:22px;">
+            <span style="background:#ffcdd2;padding:4px 10px;border-radius:6px;">← 本文 赤</span>
+            <span style="background:#c8e6c9;padding:4px 10px;border-radius:6px;">← 本文 緑</span>
+            <span style="background:#bbdefb;padding:4px 10px;border-radius:6px;">← 本文 青</span>
+          </div>
+        `
+      },
+      {
+        title: '議論ポイント',
+        paras: [2, 3], bosen: 'bosen-a', evidence: [],
+        content: `
+          <div class="box box-orange" style="margin-bottom:12px;">
+            <b>①</b> それぞれの要素をどのように<b>関係づけ</b>説明するか（時系列・因果・並列・累加）
+          </div>
+          <div class="box box-blue" style="margin-bottom:12px;">
+            <b>②</b> 傍線部の合理性<b>「とも」</b>に着目して、段落❷の内容を<b>対比</b>としていれるか？
+          </div>
+          <div class="box box-green" style="margin-bottom:12px;">
+            <b>③</b> ｂとｃをつなげる説明としてｅ<b>「仲卸商人から信用を得ることで」</b>を入れるか？
+          </div>
+          <div class="box box-purple">
+            <b>補足：</b>「経済合理性」とは → <b>売上増</b>（新規顧客増＋客単価増）・<b>コスト減</b> → <b>利益増</b>＋<b>リスクヘッジ</b>
+          </div>
+        `
+      }
+    ],
+    2: [ // 設問（二）
+      {
+        title: '設問（二）傍線部イ',
+        paras: [6], bosen: 'bosen-i', evidence: [],
+        content: `
+          <p><span class="tag tag-purple">やや難</span> <span class="tag tag-red">6点</span></p>
+          <div class="quote-box q-red">
+            数年が経って〈私〉が「信用の不履行が生じた」と認識した負債についても、〈彼ら〉は<br><br>
+            <b class="hl-red" style="">「まだ返してもらっていないだけだ」</b><br><br>
+            と言い張り…
+          </div>
+          <p style="margin-top:16px;">
+            <b>設問：</b>「なぜそう主張できるのか」説明せよ<br><br>
+            <span style="font-size:26px;">◎ なぜそう主張できるのか ＝ 主張の<b>前提</b>が聞かれている。<br>
+            誰が主張するのか<b>主語を確認</b>するため傍線文にする。</span>
+          </p>
+        `
+      },
+      {
+        title: '対立構造を把握',
+        paras: [6], bosen: 'bosen-i', evidence: ['i-contrast'],
+        content: `
+          <div class="two-col">
+            <div class="box box-blue" style="text-align:center;">
+              <b>〈私〉（筆者）</b><br><br>
+              「<b>信用の不履行</b>が<br>生じた」<br><br>
+              ＝ もう返ってこない
+            </div>
+            <div class="box box-orange" style="text-align:center;">
+              <b>〈彼ら〉（行商人）</b><br><br>
+              「まだ…<b>だけ</b>だ」<br><br>
+              ＝ いずれ返る
+            </div>
+          </div>
+          <p style="margin-top:16px;text-align:center;">
+            なぜ行商人は「いずれ返る」と<br>信じていられるのか？
+          </p>
+        `
+      },
+      {
+        title: '根拠① 行商人の主張',
+        paras: [6], bosen: 'bosen-i', evidence: ['i1'],
+        content: `
+          <div class="honbun-quote" data-para="&#10107;" style="line-height:1.4;">
+            <span class="hl-text">「このままツケが返ってこなくてもよいのか」と聞くと、「ツケは返してもらう」という答えが返ってくる。</span><br>
+            その上で彼らは<span class="hl-text">「いまはその時ではない」「カネを稼ぐまでは待つと言ったのに、相手の時間的な余裕（nafasi）を奪うのは難しい」</span>と主張
+          </div>
+          <div class="box box-orange" style="">
+            <b>ポイント：</b><br>
+            「いまはその時ではない」<br>
+            → 時間を<b>与えている</b>という認識
+          </div>
+        `
+      },
+      {
+        title: '根拠② 筆者の解釈',
+        paras: [7], bosen: 'bosen-i', evidence: ['i2'],
+        content: `
+          <div class="honbun-quote" data-para="&#10108;">
+            私はしだいに、彼らは商品やサービスの支払いを先延ばしにする取引契約である掛け売りを、<span class="hl-text">「市場交換」と「贈与交換」のセット</span>で捉えているのではないかと考えるようになった。
+          </div>
+          <div class="box box-purple" style="text-align:center;">
+            掛け売り ＝ <b>「市場交換」＋「贈与交換」</b>
+          </div>
+        `
+      },
+      {
+        title: '市場交換とは',
+        paras: [7], bosen: 'bosen-i', evidence: ['i3'],
+        content: `
+          <div class="honbun-quote" data-para="&#10108;">
+            <span class="hl-text">ツケは商品やサービスの対価であり、支払うべき金銭的「負債」である。これは返してもらう必要がある。</span>
+          </div>
+          <div class="box box-blue" style="">
+            <b>市場交換</b><br><br>
+            ツケ ＝ <b>金銭的負債</b><br>
+            → 返す必要がある
+          </div>
+        `
+      },
+      {
+        title: '贈与交換とは',
+        paras: [7], bosen: 'bosen-i', evidence: ['i4'],
+        content: `
+          <div class="honbun-quote" data-para="&#10108;">
+            <span class="hl-text">ツケを支払うまでの時間的猶予、すなわち客が現在の困難を解決し、ツケを支払う余裕ができるようになるまでの時間や機会は「贈与」したもの</span>なので、ひとたび「あげた」時間／機会を取り上げるには特別な理由がいる、あるいは<span class="hl-text">その機会をいつ返すかはプレゼントの返礼のように与えられた側が決める</span>
+          </div>
+          <div class="box box-orange" style="">
+            <b>贈与交換</b><br>
+            支払い猶予 ＝ <b>贈与</b><br>
+            → 期限は<b>借り手が決める</b>
+          </div>
+        `
+      },
+      {
+        title: '２つの交換の構造',
+        paras: [7], bosen: 'bosen-i', evidence: ['i3', 'i4'],
+        content: `
+          <div class="two-col">
+            <div class="box box-blue" style="text-align:center;">
+              <b>市場交換</b><br>
+              ツケ ＝ 金銭的負債<br>
+              <span style="color:#c62828;font-weight:700;">返す必要あり</span>
+            </div>
+            <div class="box box-orange" style="text-align:center;">
+              <b>贈与交換</b><br>
+              支払い猶予 ＝ 贈与<br>
+              <span style="color:#e65100;font-weight:700;">期限は借り手次第</span>
+            </div>
+          </div>
+          <div style="text-align:center;font-size:20px;margin-top:16px;">
+            だから「まだ返してもらっていない<b>だけ</b>」
+          </div>
+        `
+      },
+      {
+        title: '模範解答',
+        paras: [6, 7], bosen: 'bosen-i', evidence: [],
+        colorEv: { 'i4': 'ans-a', 'i1': 'ans-b' },
+        content: `
+          <div class="box box-answer" style="">
+            <b>模範解答</b><br><br>
+            行商人は<span style="background:#ffcdd2;padding:2px 6px;">客にツケを支払う猶予や機会を贈与し、期限を任せる</span>がゆえに、<span style="background:#c8e6c9;padding:2px 6px;">客の困難が解決すれば、ツケは支払われると思っている</span>から。<br><br>
+            <span style="color:#666;">（61字）</span>
+          </div>
+          <p style="margin-top:14px;color:#666;font-size:17px;">
+            核心：「贈与した時間の返済は借り手に委ねる」という前提
+          </p>
+        `
+      },
+      {
+        title: '議論ポイント',
+        paras: [6, 7], bosen: 'bosen-i', evidence: [],
+        content: `
+          <div class="box box-orange" style="margin-bottom:12px;">
+            <b>①</b> 対比として<b>「信用の不履行でなく」</b>の要素を入れるか？
+          </div>
+          <div class="box box-blue" style="margin-bottom:12px;">
+            <b>②</b>「市場交換」と「贈与交換」のセットで捉えているという<b>理論的枠組み</b>をどこまで答案に反映するか？
+          </div>
+          <div class="box box-green">
+            <b>核心：</b>時間や機会を贈与し、客にいつ支払うかを任せているからこそ、まだ支払われていない<b>「だけ」</b>と思える。<br>（期間の問題ではなく、客の状況に拠るから）
+          </div>
+        `
+      }
+    ],
+    3: [ // 設問（三）
+      {
+        title: '設問（三）傍線部ウ',
+        paras: [9], bosen: 'bosen-u', evidence: [],
+        content: `
+          <p><span class="tag tag-blue">標準</span> <span class="tag tag-red">6点</span></p>
+          <div class="quote-box q-red">
+            仮に「商品代金の支払い」は遂行されなくても、「時間や機会の贈与」に何らかの返礼が遂行されるのだとしたら、商売の帳尻があわなくても、<br><br>
+            <b class="hl-red" style="">生活全般の上では帳尻があっている</b><br><br>
+            ような気もするのだ。
+          </div>
+        `
+      },
+      {
+        title: '設問の構造',
+        paras: [9], bosen: 'bosen-u', evidence: [],
+        content: `
+          <div class="box box-point" style="">
+            <b>◎「どういうことか」問題</b><br><br>
+            <span class="hl-red">Ａ 商売では帳尻があわなくても</span>、<br>
+            <span class="hl-green-text">Ｂ 贈与への返礼によって補い</span>、<br>
+            <span class="hl-blue-text">Ｃ 生活全般では帳尻があう</span><br><br>
+            <b>《解答の骨格》Ａても、ＢによってＣということ。</b>
+          </div>
+        `
+      },
+      {
+        title: '根拠① 商売の不均衡',
+        paras: [8], bosen: 'bosen-u', evidence: ['u1'],
+        content: `
+          <div class="honbun-quote" data-para="&#10109;">
+            支払い期限を決めるのが貸し手ではなく借り手であり…<span class="hl-text">支払いは五〇年後になることも、結果として死ぬまで負債が支払われないことだってありうる。明らかに貸し手に不利な契約</span>
+          </div>
+          <div class="box box-answer" style="">
+            <b>Ａ：商売の不均衡</b><br><br>
+            ツケが返ってこない<br>
+            → 商売の帳尻が合わない
+          </div>
+        `
+      },
+      {
+        title: '根拠② ツケ後の「借り」',
+        paras: [9], bosen: 'bosen-u', evidence: ['u2'],
+        content: `
+          <div class="honbun-quote" data-para="&#10110;">
+            まず掛け売りが支払いの遅延を伴う売買契約に過ぎない場合、ツケを支払った時点で客には負債がないことになる。しかし実際には、<span class="hl-text">ツケを支払っても客は、行商人に「借り」をもつかのように語ったりふるまったりする</span>。
+          </div>
+          <div class="box box-green" style="">
+            ツケを払っても「借り」が残る<br>
+            → 商品代金とは<b>別の負債</b>がある
+          </div>
+        `
+      },
+      {
+        title: '根拠③ 具体例1',
+        paras: [9], bosen: 'bosen-u', evidence: ['u3'],
+        content: `
+          <div class="honbun-quote" data-para="&#10110;">
+            行商人たちは客との交渉で<span class="hl-text">「君がピンチのときに、ツケにしてあげたじゃないか」</span>と言うことで、高値で買ったり、在庫を引き取ったりするよう説得する。客も<span class="hl-text">「いつものツケのお礼に、今日は二枚買うよ」</span>などと応じることもある。
+          </div>
+          <div class="box box-blue" style="">
+            「ツケのお礼」として<br>
+            → 高値での購入、追加購入
+          </div>
+        `
+      },
+      {
+        title: '根拠④ 具体例2',
+        paras: [9], bosen: 'bosen-u', evidence: ['u4'],
+        content: `
+          <div class="honbun-quote" data-para="&#10110;">
+            より奇妙なことは、<span class="hl-text">ツケが未払いな客が「ツケのお礼に」と食事を奢ってくれる</span>ことだ。奢る余裕があるなら、なぜツケを払わないのかと疑問に思うが、行商人たちは喜んで応じる。
+          </div>
+          <div class="box box-orange" style="">
+            ツケが<b>未払いでも</b><br>
+            → 「お礼」として食事を奢る<br><br>
+            <span style="color:#666;">（金銭的には不合理だが…）</span>
+          </div>
+        `
+      },
+      {
+        title: '根拠⑤ 具体例3',
+        paras: [9], bosen: 'bosen-u', evidence: ['u5'],
+        content: `
+          <div class="honbun-quote" data-para="&#10110;">
+            さらに客は「ツケのお礼に」自身の商売で行商人に掛け売りしてくれたりもするが、<span class="hl-text">行商人がしたツケと客が行商人にしたツケが相殺されることもない</span>。行商人は自身の商売でしたツケが未払いな客に対し、儲かった日に掛け売りの代金を払うのだ。
+          </div>
+          <div class="box box-purple" style="">
+            ツケ同士は<b>相殺されない</b><br>
+            → 金銭的負債と贈与は<b>別次元</b>
+          </div>
+        `
+      },
+      {
+        title: 'A＋B＝Cの構造',
+        paras: [8, 9], bosen: 'bosen-u', evidence: ['u2', 'u3', 'u4'],
+        content: `
+          <div class="three-col">
+            <div class="box box-answer" style="text-align:center;">
+              <b>Ａ</b><br>
+              商売の帳尻<br><b>合わない</b><br>
+              （不均衡）
+            </div>
+            <div class="box box-green" style="text-align:center;">
+              <b>Ｂ</b><br>
+              贈与への<br><b>返礼で補う</b><br>
+              （お礼に買物等）
+            </div>
+            <div class="box box-blue" style="text-align:center;">
+              <b>Ｃ</b><br>
+              生活全般で<br><b>帳尻合う</b><br>
+              （均衡）
+            </div>
+          </div>
+          <div style="text-align:center;font-size:22px;color:#1a237e;margin:14px 0;">
+            Ａ ＋ Ｂ ＝ Ｃ
+          </div>
+        `
+      },
+      {
+        title: '模範解答',
+        paras: [8, 9], bosen: 'bosen-u', evidence: [],
+        colorEv: { 'u1': 'ans-a', 'u3': 'ans-b', 'e2': 'ans-c' },
+        content: `
+          <div class="box box-answer" style="">
+            <b>模範解答</b><br><br>
+            <span style="background:#ffcdd2;padding:2px 6px;"><b>Ａ</b> 商売上の不均衡が生じても</span>、<span style="background:#c8e6c9;padding:2px 6px;"><b>Ｂ</b> 支払いの猶予や機会の贈与に対する別個の返礼</span>により、<span style="background:#bbdefb;padding:2px 6px;"><b>Ｃ</b> 私的な状況に合わせ相互に補っている</span>ということ。<br><br>
+            <span style="color:#666;">（61字）</span>
+          </div>
+          <div style="display:flex;gap:8px;margin-top:10px;font-size:22px;">
+            <span style="background:#ffcdd2;padding:4px 10px;border-radius:6px;">Ａ ❽不均衡</span>
+            <span style="background:#c8e6c9;padding:4px 10px;border-radius:6px;">Ｂ ❾返礼</span>
+            <span style="background:#bbdefb;padding:4px 10px;border-radius:6px;">Ｃ ❿相互補完</span>
+          </div>
+        `
+      },
+      {
+        title: 'Ｃの背景：「リジキ」',
+        paras: [10], bosen: 'bosen-u', evidence: ['e2'],
+        content: `
+          <div class="honbun-quote" data-para="&#10111;">
+            行商人と客との値段交渉は、<span class="hl-text">互いに私的な困難を訴えあう</span>ことを基本とする。…こうした値段交渉を<span class="hl-text">「リジキ（riziki）（食い扶持）を分け合う」</span>という言葉で彼らは表現した。
+          </div>
+          <div class="box box-blue" style="">
+            <b>Ｃ「生活全般の帳尻」の中身：</b><br><br>
+            互いの<b>私的な困難</b>を訴えあい、<br>
+            <b>リジキ（食い扶持）を分けあう</b>ことで<br>
+            → 私的な状況に合わせ<b>相互に補っている</b>
+          </div>
+        `
+      },
+      {
+        title: '議論ポイント',
+        paras: [8, 9, 10], bosen: 'bosen-u', evidence: ['e2'],
+        content: `
+          <div class="box box-orange" style="margin-bottom:12px;">
+            <b>①</b> Ａ・Ｂ・Ｃをどこまで説明し、どこまで<b>言い換える</b>？
+          </div>
+          <div class="box box-blue" style="margin-bottom:12px;">
+            <b>②</b> 問四との関係で<b>最後の段落を解答に使うか</b>？
+          </div>
+          <div class="box box-green" style="margin-bottom:12px;">
+            <b>③</b> Ｃの「相互に補っている」を<b>「リジキを分けあう」</b>で具体化するか？
+          </div>
+          <div class="box box-purple">
+            <b>※</b>「リジキ（食い扶持）を分けあう」＝ 互いに私的な困難を訴えあい、状況に合わせて相互に補っているということ
+          </div>
+        `
+      }
+    ],
+    4: [ // 設問（四）
+      {
+        title: '設問（四）傍線部エ',
+        paras: [10], bosen: 'bosen-e', evidence: [],
+        content: `
+          <p><span class="tag tag-purple">やや難</span> <span class="tag tag-red">16点</span> <span class="tag tag-orange">120字</span></p>
+          <div class="quote-box q-red" style="">
+            <b class="hl-red">この余韻が商交渉の帳尻をあわせる失敗を時間や機会の贈与交換に回収させるステップになる</b>
+          </div>
+          <p style="margin-top:16px;font-size:28px;">
+            <b>設問：</b>筆者はどのようなことを言っているのか、<b>本文全体の趣旨を踏まえて</b>説明せよ<br><br>
+            <span style="font-size:24px;">① 本文全体の趣旨を → <b>何を主張しているのか ＝ 主題</b><br>
+            ② 踏まえて → 本文全体に<b>解答に必要な要素</b>がある。<b>≠要約。</b></span>
+          </p>
+        `
+      },
+      {
+        title: '傍線部の分解',
+        paras: [10], bosen: 'bosen-e', evidence: [],
+        content: `
+          <div class="box box-point" style="">
+            <b>5つの要素に分解</b><br><br>
+            <b class="hl-orange-text">A「この余韻」</b> が<br>
+            <b class="hl-red">B「商交渉の帳尻をあわせる失敗」</b>を<br>
+            <b class="hl-green-text">C「時間や機会の贈与交換に」</b><br>
+            <b style="color:#00695c;font-weight:700;">D「回収させるステップになる」</b><br><br>
+            → <b class="hl-purple-text">E 結論：</b>市場取引の体裁を維持しながら基盤的コミュニズムを胚胎
+          </div>
+        `
+      },
+      {
+        title: '結論も確認',
+        paras: [10], bosen: 'bosen-e', evidence: ['e6'],
+        content: `
+          <div class="honbun-quote" data-para="&#10111;">
+            この交渉で実践されているのは、<span class="hl-text">市場取引の体裁を維持しながら、二者間の基盤的コミュニズムを胚胎させること</span>に他ならない。
+          </div>
+          <div class="box box-purple" style="text-align:center;">
+            解答には<b>結論</b>も含める！<br><br>
+            → 「基盤的コミュニズム」<br>
+            ＝ 相互扶助の共同性
+          </div>
+        `
+      },
+      {
+        title: '「余韻」の文脈①',
+        paras: [10], bosen: 'bosen-e', evidence: ['e1'],
+        content: `
+          <div class="honbun-quote" data-para="&#10111;">
+            <span class="hl-text">掛け売りが代金支払いの契約と同時に「贈与交換」を含むという了解は、彼ら自身が交渉の過程において共同で生み出していることでもあった。</span>
+          </div>
+          <p style="margin-top:16px;">
+            → 「贈与交換」の了解は<br>
+            　　交渉の中で<b>生まれる</b>
+          </p>
+        `
+      },
+      {
+        title: '「余韻」の文脈②',
+        paras: [10], bosen: 'bosen-e', evidence: ['e2'],
+        content: `
+          <div class="honbun-quote" data-para="&#10111;">
+            <span class="hl-text">行商人と客との値段交渉は、互いに私的な困難を訴えあうことを基本とする。</span>行商人は「昨日から何も食べていない」「取り締まりに遭って商品を失った」ので「高く買ってくれ」などと訴え、客は「滞納した家賃の支払いを迫られている」「息子が病気である」ので「安く売ってくれ」などと訴える。
+          </div>
+          <div class="box box-orange" style="">
+            <b>交渉の特徴：</b><br>
+            互いに<b>生活の困難</b>を訴えあう
+          </div>
+        `
+      },
+      {
+        title: '「余韻」の文脈③',
+        paras: [10], bosen: 'bosen-e', evidence: ['e3'],
+        content: `
+          <div class="honbun-quote" data-para="&#10111;">
+            <span class="hl-text">行商人は、交渉において客の表情や言葉尻などから相手のその時点での状況を察知し、多少の嘘や誇張はあってもおそらく生活が苦しいのだと判断すれば、価格を下げ、それなりに好調な生活をしていると判断すれば、価格を上げる。</span>
+          </div>
+          <p style="margin-top:16px;">
+            → 相手の状況を<b>察して</b>価格を調整
+          </p>
+        `
+      },
+      {
+        title: '「余韻」とは何か',
+        paras: [10], bosen: 'bosen-e', evidence: ['e4'],
+        content: `
+          <div class="honbun-quote" data-para="&#10111;">
+            このときに行商人と客とのあいだには、<span class="hl-text">「私は騙された（駆け引きに負けた）かもしれないが、それは相手を助けたのかもしれない」「私は騙した（駆け引きに勝った）かもしれないが、それは相手に助けてもらったのかもしれない」という余韻</span>が残る。
+          </div>
+          <div class="box box-orange" style="text-align:center;">
+            <b>A「この余韻」＝</b><br>
+            駆け引きの中で<br><b>助け合いを感じること</b>
+          </div>
+        `
+      },
+      {
+        title: 'ツケの交渉でも同様',
+        paras: [10], bosen: 'bosen-e', evidence: ['e5'],
+        content: `
+          <div class="honbun-quote" data-para="&#10111;">
+            <span class="hl-text">ツケの交渉も同様であり</span>、行商人も客も互いに真実を話しているという確証はないが、それでもツケが成功裏に認められると、商売上では判断を誤った／うまくやったかもしれないが、<span class="hl-text">「彼／彼女は事情を汲んでできる限りのことをした／してくれた」という余韻</span>が残る。
+          </div>
+          <p style="margin-top:16px;">
+            ツケの交渉でも<b>同じ余韻</b>が生まれる
+          </p>
+        `
+      },
+      {
+        title: 'A→B→C→D→Eの流れ',
+        paras: [10], bosen: 'bosen-e', evidence: ['e4', 'e5'],
+        content: `
+          <div class="flow-row" style="justify-content:center;font-size:14px;">
+            <span class="flow-item" style="background:#fff3e0;"><b>A</b> 余韻<br>助け合い感</span>
+            <span class="arrow-r">→</span>
+            <span class="flow-item" style="background:#ffcdd2;"><b>B</b> 失敗<br>不均衡</span>
+            <span class="arrow-r">→</span>
+            <span class="flow-item" style="background:#c8e6c9;"><b>C</b> 回収<br>贈与返礼</span>
+          </div>
+          <div class="flow-row" style="justify-content:center;font-size:14px;">
+            <span class="flow-item" style="background:#b2dfdb;"><b>D</b> 契機<br>関係構築</span>
+            <span class="arrow-r">→</span>
+            <span class="flow-item" style="background:#e1bee7;"><b>E</b> 結論<br>相互扶助</span>
+          </div>
+        `
+      },
+      {
+        title: '解答の骨格',
+        paras: [10], bosen: 'bosen-e', evidence: [],
+        content: `
+          <div class="box box-point" style="font-size:29px;line-height:1.8;">
+            <b>解答に入れる5要素（ABCDE）：</b><br>
+            <b class="hl-orange-text">A「この余韻」</b>：互いの困難を理由に交渉し、<b>助け合いの可能性を感じる</b><br>
+            <b class="hl-red">B「帳尻をあわせる失敗」</b>：商売上の<b>不均衡</b>（ツケ未払い）<br>
+            <b class="hl-green-text">C「贈与交換に回収」</b>：時間や機会の贈与への<b>返礼で補う意識</b><br>
+            <b style="color:#00695c;">D「ステップになる」</b>：相互扶助の関係を築く<b>契機</b><br>
+            <b class="hl-purple-text">E 結論（趣旨）</b>：市場取引の体裁を維持しながら<b>基盤的コミュニズムを胚胎</b>
+          </div>
+        `
+      },
+      {
+        title: '模範解答',
+        paras: [10], bosen: 'bosen-e', evidence: [],
+        colorEv: { 'e4': 'ans-a', 'e5': 'ans-b', 'e1': 'ans-c', 'e6': 'ans-e' },
+        content: `
+          <div class="box box-answer" style="line-height:1.75;">
+            <b>模範解答</b><br><br>
+            <span style="background:#fff3e0;padding:2px 5px;">客と行商人が互いの困難を理由に商交渉するなかで、互いの譲歩に助け合いの可能性を感じること</span>は、<span style="background:#ffcdd2;padding:2px 5px;">商売上の失敗によって引き起こされる不均衡</span>を、<span style="background:#c8e6c9;padding:2px 5px;">時間や機会の贈与への返礼という形で補う意識を生み</span>、<span style="background:#e1bee7;padding:2px 5px;">相互扶助の関係を築くための契機となる</span>ということ。<br><br>
+            <span style="color:#666;">（117字）</span>
+          </div>
+          <div style="display:flex;gap:6px;margin-top:10px;font-size:20px;flex-wrap:wrap;">
+            <span style="background:#fff3e0;padding:4px 8px;border-radius:6px;">A 余韻</span>
+            <span style="background:#ffcdd2;padding:4px 8px;border-radius:6px;">B 不均衡</span>
+            <span style="background:#c8e6c9;padding:4px 8px;border-radius:6px;">C 贈与返礼</span>
+            <span style="background:#e1bee7;padding:4px 8px;border-radius:6px;">D+E 契機・結論</span>
+          </div>
+        `
+      },
+      {
+        title: '別解',
+        paras: [], bosen: null, evidence: [],
+        content: `
+          <div class="box box-alt" style="line-height:1.7;">
+            <b>別解</b><br><br>
+            行商人と客が生活の困難を理由にした商売の駆け引きの中で、互いの譲歩に助け合いの可能性を感じることが、商売上の失敗で生じる不均衡を、時間や機会の贈与への返礼として補い、市場取引の体裁を維持しながら、相互扶助の関係が自然に築かれる契機になるということ。<span style="color:#666;">（120字）</span>
+          </div>
+        `
+      },
+      {
+        title: '議論ポイント',
+        paras: [10], bosen: 'bosen-e', evidence: [],
+        content: `
+          <div class="box box-orange" style="margin-bottom:12px;">
+            <b>①</b> 問三との<b>切り分け</b>：問三＝帳尻の説明、問四＝余韻→ステップの説明＋趣旨
+          </div>
+          <div class="box box-blue" style="margin-bottom:12px;">
+            <b>②</b> <b>抽象度</b>をどこまで上げるか：「基盤的コミュニズム」を使うか、「相互扶助の関係」に言い換えるか
+          </div>
+          <div class="box box-green" style="margin-bottom:12px;">
+            <b>③</b> <b>要素の配分</b>：120字に5要素（ABCDE）をどう割り振るか
+          </div>
+          <div class="box box-purple">
+            <b>※</b>「本文全体の趣旨を踏まえて」→ 結論（E）を必ず入れる。要約ではなく、傍線部の説明に趣旨を組み込む。
+          </div>
+        `
+      }
+    ],
+    5: [ // 設問（五）漢字
+      {
+        title: '設問（五）漢字',
+        paras: [2], bosen: null, evidence: [],
+        content: `
+          <p><span class="tag tag-green">易</span> <span class="tag tag-red">6点（各2点）</span></p>
+          <div class="box box-point" style="line-height:2.0;">
+            <b>ａ</b>　支払期限の<b>曖昧</b>な口約束<br>
+            <b>ｂ</b>　得意客は<b>憤</b>り<br>
+            <b>ｃ</b>　ツケの回収に<b>拘泥</b>する
+          </div>
+          <div class="box box-answer" style="margin-top:16px;">
+            <b>解答</b><br><br>
+            ａ　<b>曖昧</b>（あいまい）<br>
+            ｂ　<b>憤り</b>（いきどおり）<br>
+            ｃ　<b>拘泥</b>（こうでい）
+          </div>
+        `
+      }
+    ]
+  };
+
+  function scrollToElement(el) {
+    if (!el) return;
+    const areaRect = honbunArea.getBoundingClientRect();
+    const elRect = el.getBoundingClientRect();
+    const currentScroll = honbunArea.scrollLeft;
+    // パネルが表示中ならパネル幅分を除いた可視領域の中央を狙う
+    let panelWidth = 0;
+    if (!kaisetsuPanel.classList.contains('hidden')) {
+      if (isLandscape()) panelWidth = window.innerWidth * 0.5;
+      else if (!isMobile()) panelWidth = 720;
+      // モバイル縦向きはオーバーレイなので本文は見えない→スクロール不要
+    }
+    const visibleWidth = areaRect.width - panelWidth;
+    const targetRight = areaRect.left + visibleWidth * 0.5;
+    const offset = elRect.right - targetRight;
+    honbunArea.scrollTo({
+      left: currentScroll + offset,
+      behavior: 'smooth'
+    });
+  }
+
+  function scrollToStep(step) {
+    // colorEvがあれば最初の要素へスクロール
+    if (step.colorEv) {
+      const firstEv = Object.keys(step.colorEv)[0];
+      const evEl = document.querySelector(`[data-ev="${firstEv}"]`);
+      if (evEl) { scrollToElement(evEl); return; }
+    }
+    // 優先順位: 根拠ハイライト > 傍線部 > 段落
+    if (step.evidence && step.evidence.length > 0) {
+      const evEl = document.querySelector(`[data-ev="${step.evidence[0]}"]`);
+      if (evEl) { scrollToElement(evEl); return; }
+    }
+    if (step.bosen) {
+      const bosenEl = document.getElementById(step.bosen);
+      if (bosenEl) { scrollToElement(bosenEl); return; }
+    }
+    if (step.paras && step.paras.length > 0) {
+      const paraEl = document.getElementById('p' + step.paras[0]);
+      if (paraEl) { scrollToElement(paraEl); return; }
+    }
+    honbunArea.scrollTo({ left: 0, behavior: 'smooth' });
+  }
+
+  function renderStep() {
+    const steps = stepData[currentQ];
+    const step = steps[currentStep];
+
+    // タイトルと内容
+    let html = `<div class="section-label">${currentQ === 0 ? '概要' : '設問（' + ['一','二','三','四','五'][currentQ-1] + '）'}</div>`;
+    html += `<h2>${step.title}</h2>`;
+    html += `<div class="kaisetsu-content">${step.content}</div>`;
+    contentArea.innerHTML = html;
+
+    // ステップインジケータ
+    let dots = '';
+    for (let i = 0; i < steps.length; i++) {
+      let cls = 'step-dot';
+      if (i === currentStep) cls += ' active';
+      else if (i < currentStep) cls += ' done';
+      dots += `<div class="${cls}" data-step="${i}"></div>`;
+    }
+    stepIndicator.innerHTML = dots;
+
+    // ドットクリック
+    stepIndicator.querySelectorAll('.step-dot').forEach(dot => {
+      dot.addEventListener('click', () => {
+        currentStep = parseInt(dot.dataset.step);
+        renderStep();
+      });
+    });
+
+    // 本文ハイライト
+    updateHonbun(step);
+
+    // 本文を自動スクロール
+    setTimeout(() => scrollToStep(step), 120);
+
+    // ナビゲーション更新
+    const totalSteps = Object.values(stepData).reduce((sum, s) => sum + s.length, 0);
+    let globalStep = 0;
+    for (let q = 0; q < currentQ; q++) globalStep += stepData[q].length;
+    globalStep += currentStep + 1;
+
+    document.getElementById('step-num').textContent = globalStep;
+    document.getElementById('step-total').textContent = totalSteps;
+    document.getElementById('progress-bar').style.width = (globalStep / totalSteps * 100) + '%';
+
+    // ボタン状態
+    document.getElementById('btn-prev').disabled = (currentQ === 0 && currentStep === 0);
+    document.getElementById('btn-next').disabled = (currentQ === 5 && currentStep === stepData[5].length - 1);
+  }
+
+  function updateHonbun(step) {
+    const allParas = document.querySelectorAll('.paragraph');
+    const allBosen = document.querySelectorAll('.bosen');
+    const allEvidence = document.querySelectorAll('[data-ev]');
+
+    // 段落のフォーカス
+    if (step.paras.length === 0) {
+      allParas.forEach(p => p.classList.remove('dimmed', 'focused'));
+    } else {
+      allParas.forEach(p => {
+        const pNum = parseInt(p.dataset.para);
+        if (step.paras.includes(pNum)) {
+          p.classList.add('focused'); p.classList.remove('dimmed');
+        } else {
+          p.classList.add('dimmed'); p.classList.remove('focused');
+        }
+      });
+    }
+
+    // 傍線部
+    allBosen.forEach(b => b.classList.remove('active'));
+    if (step.bosen) document.getElementById(step.bosen)?.classList.add('active');
+
+    // 根拠ハイライト
+    allEvidence.forEach(e => e.classList.remove('active', 'ans-a', 'ans-b', 'ans-c', 'ans-d', 'ans-e'));
+    if (step.colorEv) {
+      // 要素別色分けモード（模範解答用）
+      Object.entries(step.colorEv).forEach(([ev, cls]) => {
+        document.querySelector(`[data-ev="${ev}"]`)?.classList.add(cls);
+      });
+    } else {
+      step.evidence.forEach(ev => {
+        document.querySelector(`[data-ev="${ev}"]`)?.classList.add('active');
+      });
+    }
+  }
+
+  function switchQuestion(q) {
+    currentQ = q;
+    currentStep = 0;
+    tabs.forEach(t => t.classList.toggle('active', parseInt(t.dataset.q) === q));
+    renderStep();
+  }
+
+  function nextStep() {
+    const steps = stepData[currentQ];
+    if (currentStep < steps.length - 1) {
+      currentStep++;
+    } else if (currentQ < 5) {
+      currentQ++;
+      currentStep = 0;
+      tabs.forEach(t => t.classList.toggle('active', parseInt(t.dataset.q) === currentQ));
+    }
+    renderStep();
+  }
+
+  function prevStep() {
+    if (currentStep > 0) {
+      currentStep--;
+    } else if (currentQ > 0) {
+      currentQ--;
+      currentStep = stepData[currentQ].length - 1;
+      tabs.forEach(t => t.classList.toggle('active', parseInt(t.dataset.q) === currentQ));
+    }
+    renderStep();
+  }
+
+  // イベントリスナー
+  tabs.forEach(tab => {
+    tab.addEventListener('click', () => { switchQuestion(parseInt(tab.dataset.q)); });
+  });
+
+  document.getElementById('btn-prev').addEventListener('click', prevStep);
+  document.getElementById('btn-next').addEventListener('click', nextStep);
+
+  document.addEventListener('keydown', e => {
+    if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'ArrowDown') {
+      e.preventDefault(); nextStep();
+    }
+    if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
+      e.preventDefault(); prevStep();
+    }
+    if (e.key >= '0' && e.key <= '5') {
+      switchQuestion(parseInt(e.key));
+    }
+    if (e.key === 'Home') {
+      e.preventDefault(); currentQ = 0; currentStep = 0;
+      tabs.forEach(t => t.classList.toggle('active', parseInt(t.dataset.q) === 0));
+      renderStep();
+    }
+    if (e.key === 'End') {
+      e.preventDefault(); currentQ = 5; currentStep = stepData[5].length - 1;
+      tabs.forEach(t => t.classList.toggle('active', parseInt(t.dataset.q) === 5));
+      renderStep();
+    }
+  });
+
+  // 傍線部クリック
+  document.querySelectorAll('.bosen').forEach(b => {
+    b.style.cursor = 'pointer';
+    b.addEventListener('click', () => { switchQuestion(parseInt(b.dataset.q)); });
+  });
+
+  // パネルトグル
+  const panelToggle = document.getElementById('panel-toggle');
+  const navBar = document.getElementById('nav-bar');
+  const progressBar = document.getElementById('progress');
+
+  function isMobile() { return window.innerWidth <= 900; }
+  function isLandscape() { return isMobile() && window.innerWidth >= 568 && window.innerHeight < window.innerWidth; }
+
+  function getPanelRight() {
+    if (!isMobile()) return '720px';
+    if (isLandscape()) return '50%';
+    return '0';
+  }
+
+  if (panelToggle) {
+    panelToggle.onclick = function() {
+      kaisetsuPanel.classList.toggle('hidden');
+      panelToggle.classList.toggle('collapsed');
+      if (kaisetsuPanel.classList.contains('hidden')) {
+        navBar.style.right = '0';
+        progressBar.style.right = '0';
+        // パネルを隠した時：本文を全て読めるようにする
+        document.querySelectorAll('.paragraph').forEach(p => {
+          p.classList.remove('dimmed', 'focused');
+        });
+        document.querySelectorAll('.bosen').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('[data-ev]').forEach(e => e.classList.remove('active', 'ans-a', 'ans-b', 'ans-c', 'ans-d', 'ans-e'));
+      } else {
+        const r = getPanelRight();
+        navBar.style.right = r;
+        progressBar.style.right = r;
+        // パネルを表示した時：現在のステップのハイライトを復元
+        const step = stepData[currentQ][currentStep];
+        updateHonbun(step);
+      }
+    };
+  }
+
+  // スワイプ操作（モバイル用）
+  let touchStartX = 0;
+  let touchStartY = 0;
+  document.addEventListener('touchstart', e => {
+    touchStartX = e.changedTouches[0].screenX;
+    touchStartY = e.changedTouches[0].screenY;
+  }, { passive: true });
+  document.addEventListener('touchend', e => {
+    const dx = e.changedTouches[0].screenX - touchStartX;
+    const dy = e.changedTouches[0].screenY - touchStartY;
+    // 横方向のスワイプのみ（縦スクロールを邪魔しない）
+    if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5) {
+      if (dx < 0) nextStep();   // 左スワイプ → 次
+      else prevStep();           // 右スワイプ → 前
+    }
+  }, { passive: true });
+
+  // 初期表示
+  switchQuestion(0);
+})();
+</script>
+</body>
+</html>
